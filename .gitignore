@@ -11,3 +11,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Raw API response (recreated by notebooks/01_data_collection.ipynb)
+data/videos_raw.csv

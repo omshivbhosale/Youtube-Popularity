@@ -33,9 +33,9 @@ Predicting raw view counts mostly teaches a model that big channels get more vie
 
 | Notebook | What it does |
 |---|---|
-| [`01_data_collection.ipynb`](01_data_collection.ipynb) | Collects 8,574 videos from 30 channels with the YouTube Data API (~350 quota units) |
-| [`02_features.ipynb`](02_features.ipynb) | Filters comparable videos, defines the target, builds upload-time features, explores the data |
-| [`03_model.ipynb`](03_model.ipynb) | Train / validation / test split by time, seven models, model choice on three validation quarters, final test, leakage check |
+| [`01_data_collection.ipynb`](notebooks/01_data_collection.ipynb) | Collects 8,574 videos from 30 channels with the YouTube Data API (~350 quota units) |
+| [`02_features.ipynb`](notebooks/02_features.ipynb) | Filters comparable videos, defines the target, builds upload-time features, explores the data |
+| [`03_model.ipynb`](notebooks/03_model.ipynb) | Train / validation / test split by time, seven models, model choice on three validation quarters, final test, leakage check |
 
 ## Approach
 
@@ -48,7 +48,7 @@ Predicting raw view counts mostly teaches a model that big channels get more vie
 - Video: length in minutes, number of tags, description length, links in the description
 - Timing: upload hour and weekday (IST), days since the channel's previous video
 
-**Channel history (6).** How the channel's own *earlier* videos did: how often similar titles and similar lengths were popular, and how unusual this video is for the channel. Only videos from earlier quarters are used ([`history_features.py`](history_features.py)).
+**Channel history (6).** How the channel's own *earlier* videos did: how often similar titles and similar lengths were popular, and how unusual this video is for the channel. Only videos from earlier quarters are used ([`history_features.py`](src/history_features.py)).
 
 Plus the **words in the title and tags**, turned into numbers with TF-IDF (rare, specific words count more than common ones).
 
@@ -113,23 +113,23 @@ pip install -r requirements.txt
    ```
    YOUTUBE_API_KEY=your_key_here
    ```
-3. Run the notebooks in order. The collected data (`videos_raw.csv`, `channels.csv`) is included, so you can skip notebook 01 and start at `02_features.ipynb` without an API key.
+3. Run the notebooks in order. The cleaned features (`data/videos_features.csv`) are included, so you can start at `notebooks/03_model.ipynb` without an API key. Notebooks 01 and 02 rebuild that file: 01 saves the raw API response to `data/videos_raw.csv`, which is not published here to respect the YouTube API terms.
 
 On macOS, LightGBM needs OpenMP: `brew install libomp`.
 
 ## Project structure
 
 ```
-├── 01_data_collection.ipynb
-├── 02_features.ipynb
-├── 03_model.ipynb
-├── history_features.py     # features from each channel's earlier videos
-├── channels.csv            # 30 channels: name, subscribers, uploads playlist
-├── videos_raw.csv          # 8,574 videos as returned by the API
-├── videos_features.csv     # 4,221 cleaned videos with target and features
-├── images/                 # charts used in this README
-├── requirements.txt
-└── .gitignore              # keeps .env (the API key) out of git
+├── notebooks/
+│   ├── 01_data_collection.ipynb
+│   ├── 02_features.ipynb
+│   └── 03_model.ipynb
+├── src/history_features.py     # features from each channel's earlier videos
+├── data/
+│   ├── channels.csv            # 30 channels: name, subscribers, uploads playlist
+│   └── videos_features.csv     # 4,221 cleaned videos with target and features
+├── images/                     # charts used in this README
+└── requirements.txt
 ```
 
 ## Data
@@ -137,3 +137,7 @@ On macOS, LightGBM needs OpenMP: `brew install libomp`.
 Some creators paste code, including API keys, into their video descriptions. Anything that looks like a secret is replaced with `[REDACTED]` before the data is saved (see `01_data_collection.ipynb`).
 
 Collected with the [YouTube Data API v3](https://developers.google.com/youtube/v3) in October 2026 for educational purposes, in line with the [YouTube API Services Terms](https://developers.google.com/youtube/terms/api-services-terms-of-service).
+
+## License
+
+The code is under the [MIT License](LICENSE). Video data belongs to YouTube and its creators.
